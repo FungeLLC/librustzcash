@@ -7,10 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::roles::combiner::merge_map;
 
-pub(crate) const FLAG_TRANSPARENT_INPUTS_MODIFIABLE: u8 = 0b0000_0001;
-pub(crate) const FLAG_TRANSPARENT_OUTPUTS_MODIFIABLE: u8 = 0b0000_0010;
-pub(crate) const FLAG_HAS_SIGHASH_SINGLE: u8 = 0b0000_0100;
-pub(crate) const FLAG_SHIELDED_MODIFIABLE: u8 = 0b1000_0000;
+pub const FLAG_TRANSPARENT_INPUTS_MODIFIABLE: u8 = 0b0000_0001;
+pub const FLAG_TRANSPARENT_OUTPUTS_MODIFIABLE: u8 = 0b0000_0010;
+pub const FLAG_HAS_SIGHASH_SINGLE: u8 = 0b0000_0100;
+pub const FLAG_SHIELDED_MODIFIABLE: u8 = 0b1000_0000;
 
 /// Global fields that are relevant to the transaction as a whole.
 #[derive(Clone, Debug, Serialize, Deserialize, Getters)]
@@ -21,22 +21,22 @@ pub struct Global {
     // These are required fields that are part of the final transaction, and are filled in
     // by the Creator when initializing the PCZT.
     //
-    pub(crate) tx_version: u32,
-    pub(crate) version_group_id: u32,
+    pub tx_version: u32,
+    pub version_group_id: u32,
 
     /// The consensus branch ID for the chain in which this transaction will be mined.
     ///
     /// Non-optional because this commits to the set of consensus rules that will apply to
     /// the transaction; differences therein can affect every role.
-    pub(crate) consensus_branch_id: u32,
+    pub consensus_branch_id: u32,
 
     /// The transaction locktime to use if no inputs specify a required locktime.
     ///
     /// - This is set by the Creator.
     /// - If omitted, the fallback locktime is assumed to be 0.
-    pub(crate) fallback_lock_time: Option<u32>,
+    pub fallback_lock_time: Option<u32>,
 
-    pub(crate) expiry_height: u32,
+    pub expiry_height: u32,
 
     /// The [SLIP 44] coin type, indicating the network for which this transaction is
     /// being constructed.
@@ -51,7 +51,7 @@ pub struct Global {
     ///   for key identification) should check against this field for correctness.
     ///
     /// [SLIP 44]: https://github.com/satoshilabs/slips/blob/master/slip-0044.md
-    pub(crate) coin_type: u32,
+    pub coin_type: u32,
 
     /// A bitfield for various transaction modification flags.
     ///
@@ -96,11 +96,11 @@ pub struct Global {
     ///   - This is set to `false` by every Signer (as all signatures commit to all
     ///     shielded spends and outputs).
     ///   - The Combiner merges this bit towards `false`.
-    pub(crate) tx_modifiable: u8,
+    pub tx_modifiable: u8,
 
     /// Proprietary fields related to the overall transaction.
     #[getset(get = "pub")]
-    pub(crate) proprietary: BTreeMap<String, Vec<u8>>,
+    pub proprietary: BTreeMap<String, Vec<u8>>,
 }
 
 impl Global {
@@ -128,7 +128,7 @@ impl Global {
         (self.tx_modifiable & FLAG_SHIELDED_MODIFIABLE) != 0
     }
 
-    pub(crate) fn merge(mut self, other: Self) -> Option<Self> {
+    pub fn merge(mut self, other: Self) -> Option<Self> {
         let Self {
             tx_version,
             version_group_id,
@@ -182,9 +182,9 @@ impl Global {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub(crate) struct Zip32Derivation {
+pub struct Zip32Derivation {
     /// The [ZIP 32 seed fingerprint](https://zips.z.cash/zip-0032#seed-fingerprints).
-    pub(crate) seed_fingerprint: [u8; 32],
+    pub seed_fingerprint: [u8; 32],
 
     /// The sequence of indices corresponding to the shielded HD path.
     ///
@@ -196,7 +196,7 @@ pub(crate) struct Zip32Derivation {
     ///
     /// [BIP 44]: https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki
     /// [ZIP 320]: https://zips.z.cash/zip-0320
-    pub(crate) derivation_path: Vec<u32>,
+    pub derivation_path: Vec<u32>,
 }
 
 #[cfg(test)]

@@ -79,7 +79,7 @@ const V5_VERSION_GROUP_ID: u32 = 0x26A7270A;
 pub struct Pczt {
     /// Global fields that are relevant to the transaction as a whole.
     #[getset(get = "pub")]
-    global: common::Global,
+    pub global: common::Global,
 
     //
     // Protocol-specific fields.
@@ -90,11 +90,11 @@ pub struct Pczt {
     // it has been determined whether there are protocol-specific inputs or outputs.
     //
     #[getset(get = "pub")]
-    transparent: transparent::Bundle,
+    pub transparent: transparent::Bundle,
     #[getset(get = "pub")]
-    sapling: sapling::Bundle,
+    pub sapling: sapling::Bundle,
     #[getset(get = "pub")]
-    orchard: orchard::Bundle,
+    pub orchard: orchard::Bundle,
 }
 
 impl Pczt {

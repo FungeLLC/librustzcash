@@ -18,27 +18,27 @@ const GROTH_PROOF_SIZE: usize = 48 + 96 + 48;
 #[derive(Clone, Debug, Serialize, Deserialize, Getters)]
 pub struct Bundle {
     #[getset(get = "pub")]
-    pub(crate) spends: Vec<Spend>,
+    pub spends: Vec<Spend>,
     #[getset(get = "pub")]
-    pub(crate) outputs: Vec<Output>,
+    pub outputs: Vec<Output>,
 
     /// The net value of Sapling spends minus outputs.
     ///
     /// This is initialized by the Creator, and updated by the Constructor as spends or
     /// outputs are added to the PCZT. It enables per-spend and per-output values to be
     /// redacted from the PCZT after they are no longer necessary.
-    pub(crate) value_sum: i128,
+    pub value_sum: i128,
 
     /// The Sapling anchor for this transaction.
     ///
     /// Set by the Creator.
-    pub(crate) anchor: [u8; 32],
+    pub anchor: [u8; 32],
 
     /// The Sapling binding signature signing key.
     ///
     /// - This is `None` until it is set by the IO Finalizer.
     /// - The Transaction Extractor uses this to produce the binding signature.
-    pub(crate) bsk: Option<[u8; 32]>,
+    pub bsk: Option<[u8; 32]>,
 }
 
 /// Information about a Sapling spend within a transaction.
@@ -51,21 +51,21 @@ pub struct Spend {
     // These are required fields that are part of the final transaction, and are filled in
     // by the Constructor when adding an output.
     //
-    pub(crate) cv: [u8; 32],
-    pub(crate) nullifier: [u8; 32],
-    pub(crate) rk: [u8; 32],
+    pub cv: [u8; 32],
+    pub nullifier: [u8; 32],
+    pub rk: [u8; 32],
 
     /// The Spend proof.
     ///
     /// This is set by the Prover.
     #[serde_as(as = "Option<[_; GROTH_PROOF_SIZE]>")]
-    pub(crate) zkproof: Option<[u8; GROTH_PROOF_SIZE]>,
+    pub zkproof: Option<[u8; GROTH_PROOF_SIZE]>,
 
     /// The spend authorization signature.
     ///
     /// This is set by the Signer.
     #[serde_as(as = "Option<[_; 64]>")]
-    pub(crate) spend_auth_sig: Option<[u8; 64]>,
+    pub spend_auth_sig: Option<[u8; 64]>,
 
     /// The [raw encoding] of the Sapling payment address that received the note being spent.
     ///
@@ -74,7 +74,7 @@ pub struct Spend {
     ///
     /// [raw encoding]: https://zips.z.cash/protocol/protocol.pdf#saplingpaymentaddrencoding
     #[serde_as(as = "Option<[_; 43]>")]
-    pub(crate) recipient: Option<[u8; 43]>,
+    pub recipient: Option<[u8; 43]>,
 
     /// The value of the input being spent.
     ///
@@ -83,7 +83,7 @@ pub struct Spend {
     ///
     /// This exposes the input value to all participants. For Signers who don't need this
     /// information, or after signatures have been applied, this can be redacted.
-    pub(crate) value: Option<u64>,
+    pub value: Option<u64>,
 
     /// The note commitment randomness.
     ///
@@ -92,7 +92,7 @@ pub struct Spend {
     /// - The Prover requires either this or `rseed`.
     ///
     /// [ZIP 212]: https://zips.z.cash/zip-0212
-    pub(crate) rcm: Option<[u8; 32]>,
+    pub rcm: Option<[u8; 32]>,
 
     /// The seed randomness for the note being spent.
     ///
@@ -101,7 +101,7 @@ pub struct Spend {
     /// - The Prover requires either this or `rcm`.
     ///
     /// [ZIP 212]: https://zips.z.cash/zip-0212
-    pub(crate) rseed: Option<[u8; 32]>,
+    pub rseed: Option<[u8; 32]>,
 
     /// The value commitment randomness.
     ///
@@ -112,20 +112,20 @@ pub struct Spend {
     ///
     /// This opens `cv` for all participants. For Signers who don't need this information,
     /// or after proofs / signatures have been applied, this can be redacted.
-    pub(crate) rcv: Option<[u8; 32]>,
+    pub rcv: Option<[u8; 32]>,
 
     /// The proof generation key `(ak, nsk)` corresponding to the recipient that received
     /// the note being spent.
     ///
     /// - This is set by the Updater.
     /// - This is required by the Prover.
-    pub(crate) proof_generation_key: Option<([u8; 32], [u8; 32])>,
+    pub proof_generation_key: Option<([u8; 32], [u8; 32])>,
 
     /// A witness from the note to the bundle's anchor.
     ///
     /// - This is set by the Updater.
     /// - This is required by the Prover.
-    pub(crate) witness: Option<(u32, [[u8; 32]; 32])>,
+    pub witness: Option<(u32, [[u8; 32]; 32])>,
 
     /// The spend authorization randomizer.
     ///
@@ -133,22 +133,22 @@ pub struct Spend {
     /// - This is required by the Signer for creating `spend_auth_sig`, and may be used to
     ///   validate `rk`.
     /// - After `zkproof` / `spend_auth_sig` has been set, this can be redacted.
-    pub(crate) alpha: Option<[u8; 32]>,
+    pub alpha: Option<[u8; 32]>,
 
     /// The ZIP 32 derivation path at which the spending key can be found for the note
     /// being spent.
-    pub(crate) zip32_derivation: Option<Zip32Derivation>,
+    pub zip32_derivation: Option<Zip32Derivation>,
 
     /// The spend authorizing key for this spent note, if it is a dummy note.
     ///
     /// - This is chosen by the Constructor.
     /// - This is required by the IO Finalizer, and is cleared by it once used.
     /// - Signers MUST reject PCZTs that contain `dummy_ask` values.
-    pub(crate) dummy_ask: Option<[u8; 32]>,
+    pub dummy_ask: Option<[u8; 32]>,
 
     /// Proprietary fields related to the note being spent.
     #[getset(get = "pub")]
-    pub(crate) proprietary: BTreeMap<String, Vec<u8>>,
+    pub proprietary: BTreeMap<String, Vec<u8>>,
 }
 
 /// Information about a Sapling output within a transaction.
@@ -161,9 +161,9 @@ pub struct Output {
     // These are required fields that are part of the final transaction, and are filled in
     // by the Constructor when adding an output.
     //
-    pub(crate) cv: [u8; 32],
-    pub(crate) cmu: [u8; 32],
-    pub(crate) ephemeral_key: [u8; 32],
+    pub cv: [u8; 32],
+    pub cmu: [u8; 32],
+    pub ephemeral_key: [u8; 32],
     /// The encrypted note plaintext for the output.
     ///
     /// Encoded as a `Vec<u8>` because its length depends on the transaction version.
@@ -172,17 +172,17 @@ pub struct Output {
     /// Outputs. For now, the Constructor sets both at the same time.
     ///
     /// [memo bundles]: https://zips.z.cash/zip-0231
-    pub(crate) enc_ciphertext: Vec<u8>,
+    pub enc_ciphertext: Vec<u8>,
     /// The encrypted note plaintext for the output.
     ///
     /// Encoded as a `Vec<u8>` because its length depends on the transaction version.
-    pub(crate) out_ciphertext: Vec<u8>,
+    pub out_ciphertext: Vec<u8>,
 
     /// The Output proof.
     ///
     /// This is set by the Prover.
     #[serde_as(as = "Option<[_; GROTH_PROOF_SIZE]>")]
-    pub(crate) zkproof: Option<[u8; GROTH_PROOF_SIZE]>,
+    pub zkproof: Option<[u8; GROTH_PROOF_SIZE]>,
 
     /// The [raw encoding] of the Sapling payment address that will receive the output.
     ///
@@ -192,7 +192,7 @@ pub struct Output {
     /// [raw encoding]: https://zips.z.cash/protocol/protocol.pdf#saplingpaymentaddrencoding
     #[serde_as(as = "Option<[_; 43]>")]
     #[getset(get = "pub")]
-    pub(crate) recipient: Option<[u8; 43]>,
+    pub recipient: Option<[u8; 43]>,
 
     /// The value of the output.
     ///
@@ -202,14 +202,14 @@ pub struct Output {
     /// This exposes the output value to all participants. For Signers who don't need this
     /// information, or after signatures have been applied, this can be redacted.
     #[getset(get = "pub")]
-    pub(crate) value: Option<u64>,
+    pub value: Option<u64>,
 
     /// The seed randomness for the output.
     ///
     /// - This is set by the Constructor.
     /// - This is required by the Prover, instead of disclosing `shared_secret` to them.
     #[getset(get = "pub")]
-    pub(crate) rseed: Option<[u8; 32]>,
+    pub rseed: Option<[u8; 32]>,
 
     /// The value commitment randomness.
     ///
@@ -220,7 +220,7 @@ pub struct Output {
     ///
     /// This opens `cv` for all participants. For Signers who don't need this information,
     /// or after proofs / signatures have been applied, this can be redacted.
-    pub(crate) rcv: Option<[u8; 32]>,
+    pub rcv: Option<[u8; 32]>,
 
     /// The `ock` value used to encrypt `out_ciphertext`.
     ///
@@ -228,10 +228,10 @@ pub struct Output {
     ///
     /// This may be `None` if the Constructor added the output using an OVK policy of
     /// "None", to make the output unrecoverable from the chain by the sender.
-    pub(crate) ock: Option<[u8; 32]>,
+    pub ock: Option<[u8; 32]>,
 
     /// The ZIP 32 derivation path at which the spending key can be found for the output.
-    pub(crate) zip32_derivation: Option<Zip32Derivation>,
+    pub zip32_derivation: Option<Zip32Derivation>,
 
     /// The user-facing address to which this output is being sent, if any.
     ///
@@ -239,18 +239,18 @@ pub struct Output {
     /// - Signers must parse this address (if present) and confirm that it contains
     ///   `recipient` (either directly, or e.g. as a receiver within a Unified Address).
     #[getset(get = "pub")]
-    pub(crate) user_address: Option<String>,
+    pub user_address: Option<String>,
 
     /// Proprietary fields related to the note being spent.
     #[getset(get = "pub")]
-    pub(crate) proprietary: BTreeMap<String, Vec<u8>>,
+    pub proprietary: BTreeMap<String, Vec<u8>>,
 }
 
 impl Bundle {
     /// Merges this bundle with another.
     ///
     /// Returns `None` if the bundles have conflicting data.
-    pub(crate) fn merge(
+    pub fn merge(
         mut self,
         other: Self,
         self_global: &Global,
@@ -434,7 +434,7 @@ impl Bundle {
 
 #[cfg(feature = "sapling")]
 impl Bundle {
-    pub(crate) fn into_parsed(self) -> Result<sapling::pczt::Bundle, sapling::pczt::ParseError> {
+    pub fn into_parsed(self) -> Result<sapling::pczt::Bundle, sapling::pczt::ParseError> {
         let spends = self
             .spends
             .into_iter()
@@ -502,7 +502,7 @@ impl Bundle {
         sapling::pczt::Bundle::parse(spends, outputs, self.value_sum, self.anchor, self.bsk)
     }
 
-    pub(crate) fn serialize_from(bundle: sapling::pczt::Bundle) -> Self {
+    pub fn serialize_from(bundle: sapling::pczt::Bundle) -> Self {
         let spends = bundle
             .spends()
             .iter()
