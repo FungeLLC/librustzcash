@@ -52,7 +52,7 @@ pczt = { version = "0.1", path = "pczt" }
 bellman = { version = "0.14", default-features = false, features = ["groth16"] }
 ff = { version = "0.13", default-features = false }
 group = "0.13"
-incrementalmerkletree = { version = "0.7.1", default-features = false }
+incrementalmerkletree = { version = "0.8", default-features = false }
 shardtree = "0.5"
 zcash_spec = "0.1"
 
@@ -65,8 +65,8 @@ jubjub = "0.10"
 redjubjub = "0.7"
 sapling = { package = "sapling-crypto", version = "0.4", default-features = false }
 
-# - Orchard
-orchard = { version = "0.10.1", default-features = false }
+# - Orchard (0.14 = NU6.2 fixed Action circuit)
+orchard = { version = "0.14", default-features = false }
 pasta_curves = "0.5"
 
 # - Transparent
@@ -195,5 +195,4 @@ debug = true
 [workspace.lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(zcash_unstable, values("zfuture"))'] }
 
-[patch.crates-io]
-orchard = { git = "https://github.com/zcash/orchard.git", rev = "cd3e0901ccac2c630dd7fd03eb496d5030c1bbfe" }
+# NU6.2: use crates.io orchard 0.14.x (fixed circuit); no git patch required.

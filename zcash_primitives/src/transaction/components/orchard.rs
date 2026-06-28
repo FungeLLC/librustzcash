@@ -72,13 +72,25 @@ pub fn read_v5_bundle<R: Read>(
             binding_signature,
         );
 
-        Ok(Some(orchard::Bundle::from_parts(
+        // orchard 0.14: the only constructor for an authorized bundle from
+        // untrusted bytes is `try_from_parts`, which (in Strict mode) enforces
+        // the NU6.2 canonical proof-size consensus rule (GHSA-jfw5-j458-pfv6 /
+        // GHSA-2x4w-pxqw-58v9).
+        let bundle = orchard::Bundle::try_from_parts(
             actions,
             flags,
             value_balance,
             anchor,
             authorization,
-        )))
+            orchard::bundle::ProofSizeEnforcement::Strict,
+        )
+        .map_err(|e| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("invalid Orchard bundle: {e:?}"),
+            )
+        })?;
+        Ok(Some(bundle))
     }
 }
 
@@ -155,14 +167,13 @@ pub fn read_action_without_auth<R: Read>(mut reader: R) -> io::Result<Action<()>
     let cmx = read_cmx(&mut reader)?;
     let encrypted_note = read_note_ciphertext(&mut reader)?;
 
-    Ok(Action::from_parts(
-        nf_old,
-        rk,
-        cmx,
-        encrypted_note,
-        cv_net,
-        (),
-    ))
+    // orchard 0.14: `Action::from_parts` now validates `rk`/`epk` and returns a Result.
+    Action::from_parts(nf_old, rk, cmx, encrypted_note, cv_net, ()).map_err(|e| {
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("invalid Orchard action: {e:?}"),
+        )
+    })
 }
 
 pub fn read_flags<R: Read>(mut reader: R) -> io::Result<Flags> {

@@ -192,6 +192,8 @@ impl TxVersion {
             }
             BranchId::Nu5 => TxVersion::Zip225,
             BranchId::Nu6 => TxVersion::Zip225,
+            BranchId::Nu6_1 => TxVersion::Zip225,
+            BranchId::Nu6_2 => TxVersion::Zip225,
             #[cfg(zcash_unstable = "zfuture")]
             BranchId::ZFuture => TxVersion::ZFuture,
         }
@@ -985,6 +987,8 @@ pub mod testing {
             }
             BranchId::Nu5 => Just(TxVersion::Zip225).boxed(),
             BranchId::Nu6 => Just(TxVersion::Zip225).boxed(),
+            BranchId::Nu6_1 => Just(TxVersion::Zip225).boxed(),
+            BranchId::Nu6_2 => Just(TxVersion::Zip225).boxed(),
             #[cfg(zcash_unstable = "zfuture")]
             BranchId::ZFuture => Just(TxVersion::ZFuture).boxed(),
         }

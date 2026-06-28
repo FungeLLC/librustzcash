@@ -214,7 +214,13 @@ pub fn read_incremental_witness<Node: HashSer, R: Read, const DEPTH: u8>(
     let filled = Vector::read(&mut reader, |r| Node::read(r))?;
     let cursor = Optional::read(&mut reader, read_commitment_tree)?;
 
-    Ok(IncrementalWitness::from_parts(tree, filled, cursor))
+    // incrementalmerkletree 0.8: `from_parts` validates the parts and returns an Option.
+    IncrementalWitness::from_parts(tree, filled, cursor).ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "invalid IncrementalWitness parts",
+        )
+    })
 }
 
 /// Serializes an `IncrementalWitness` as an array of bytes.

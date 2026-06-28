@@ -450,7 +450,8 @@ impl<'a, P: consensus::Parameters, U: sapling::builder::ProverProgress> Builder<
                 ovk,
                 recipient,
                 orchard::value::NoteValue::from_raw(value),
-                Some(*memo.as_array()),
+                // orchard 0.14: memo is a required `[u8; 512]`, no longer `Option`.
+                *memo.as_array(),
             )
             .map_err(Error::OrchardRecipient)
     }
